@@ -114,9 +114,8 @@ jobs:
 
       # Build the i386 Dockerfile image.
       - run: |
-          echo '{"dns":["8.8.8.8","1.1.1.1"]}' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-          DOCKER_BUILDKIT=0 docker build . --tag $TAG --file ${{ github.event.inputs.DOCKERFILE_PATH }} --platform=i386
+          docker run --rm --network=host --security-opt seccomp=unconfined --platform=i386 i386/debian:bookworm sh -c "cat /etc/resolv.conf && getent hosts deb.debian.org" || true
+          DOCKER_BUILDKIT=0 docker build --network=host --security-opt seccomp=unconfined . --tag $TAG --file ${{ github.event.inputs.DOCKERFILE_PATH }} --platform=i386
       
       # Run the docker image so that we can export the container.
       # Run the Docker container with the Google Public DNS nameservers: 8.8.8.8, 8.8.4.4
