@@ -114,7 +114,7 @@ jobs:
 
       # Build the i386 Dockerfile image.
       - run: |
-          echo '{"defaultAction":"SCMP_ACT_ALLOW"}' | sudo tee /etc/docker/allow-all.json
+          echo '{"defaultAction":"SCMP_ACT_ALLOW","architectures":["SCMP_ARCH_X86_64","SCMP_ARCH_X86","SCMP_ARCH_X32"]}' | sudo tee /etc/docker/allow-all.json
           echo '{"seccomp-profile":"/etc/docker/allow-all.json"}' | sudo tee /etc/docker/daemon.json
           sudo systemctl restart docker
           DOCKER_BUILDKIT=0 docker build --network=host . --tag $TAG --file ${{ github.event.inputs.DOCKERFILE_PATH }} --platform=i386
